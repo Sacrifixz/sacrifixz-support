@@ -1,0 +1,17 @@
+{
+  "name": "sacrifixz-api",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application"
+  },
+  "kv_namespaces": [
+    { "binding": "DB", "id": "PLACEHOLDER_KV_ID" }
+  ],
+  "vars": {
+    "APP_URL": "https://PLACEHOLDER.workers.dev"
+  },
+  "observability": { "enabled": true }
+}
