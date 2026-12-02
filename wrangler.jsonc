@@ -11,7 +11,7 @@
     { "binding": "DB", "id": "5a4ee427bd1646f8a58585d19d37012a" }
   ],
   "vars": {
-    "APP_URL": "https://PLACEHOLDER.workers.dev"
+    "APP_URL": "https://sacrifixz-support.chromedrops1.workers.dev/"
   },
   "observability": { "enabled": true }
 }
