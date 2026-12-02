@@ -1,0 +1,8 @@
+/*
+  Access-Control-Allow-Origin: *
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+
+/tonconnect-manifest.json
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=300
