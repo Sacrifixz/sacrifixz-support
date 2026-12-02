@@ -4,15 +4,12 @@
   "compatibility_date": "2026-11-01",
   "assets": {
     "directory": "./public",
-    "binding": "ASSETS",
-    "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*", "/tg/*", "/setup"]
+    "binding": "ASSETS"
   },
   "kv_namespaces": [
     { "binding": "DB", "id": "5a4ee427bd1646f8a58585d19d37012a" }
   ],
   "vars": {
     "APP_URL": "https://sacrifixz-support.chromedrops1.workers.dev/"
-  },
-  "observability": { "enabled": true }
+  }
 }
