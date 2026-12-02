@@ -208,7 +208,7 @@ if (url.pathname === "/api/ping")
     }
 
     /* Одноразовая настройка: вебхук + кнопка меню + команды */
-    if (url.pathname === "/setup" && request.method === "GET") {
+    if (url.pathname === "/setup") {
       if (url.searchParams.get("key") !== env.WEBHOOK_SECRET)
         return new Response("forbidden", { status: 403 });
       const hook = url.origin + "/tg/webhook";
@@ -441,4 +441,4 @@ async function handleUpdate(env, upd) {
   await tg(env, "sendMessage", { chat_id: m.chat.id,
     text: "Принято. Лучше оформи заявку в кодексе — так быстрее.",
     reply_markup: { inline_keyboard: [[{ text: "ОТКРЫТЬ КОДЕКС", web_app: { url: env.APP_URL } }]] } });
-}
+         }
