@@ -194,7 +194,9 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (request.method === "OPTIONS") return new Response(null, { headers: CORS });
-
+if (url.pathname === "/api/ping")
+      return json({ ok: true, marker: "CODEX-V3", hasDB: !!env.DB, hasToken: !!env.BOT_TOKEN });
+      
     /* Вебхук от Telegram */
     if (url.pathname === "/tg/webhook" && request.method === "POST") {
       if (request.headers.get("X-Telegram-Bot-Api-Secret-Token") !== env.WEBHOOK_SECRET)
