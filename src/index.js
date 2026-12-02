@@ -193,7 +193,67 @@ const sanitize = h => h
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+
+    /* CORS preflight */
     if (request.method === "OPTIONS") return new Response(null, { headers: CORS });
+
+    /* Диагностика — оставь, пригодится */
+    if (url.pathname === "/api/ping")
+      return json({ ok: true, marker: "CODEX-V3", hasDB: !!env.DB, hasToken: !!env.BOT_TOKEN });
+
+    /* ========== ЯВНЫЙ РОУТЕР ========== */
+    const isApi = url.pathname.startsWith("/api/");
+    const isWebhook = url.pathname === "/tg/webhook";
+    const isSetup = url.pathname === "/setup";
+
+    /* Всё, что НЕ API/webhook/setup — отдаём как статику */
+    if (!isApi && !isWebhook && !isSetup) {
+      try {
+        const asset = await env.ASSETS.fetch(request);
+        if (asset.status !== 404) return asset;
+      } catch {}
+      /* Файл не найден → SPA-fallback на index.html */
+      try {
+        const fallback = await env.ASSETS.fetch(new Request(url.origin + "/index.html"));
+        if (fallback.status === 200) return fallback;
+      } catch {}
+      return new Response("Not Found", { status: 404 });
+    }
+
+    /* ========== WEBHOOK ========== */
+    if (isWebhook && request.method === "POST") {
+      if (request.headers.get("X-Telegram-Bot-Api-Secret-Token") !== env.WEBHOOK_SECRET)
+        return new Response("forbidden", { status: 403 });
+      const upd = await request.json().catch(() => null);
+      if (!upd) return json({ ok: true });
+      ctx.waitUntil(handleUpdate(env, upd));
+      return json({ ok: true });
+    }
+
+    /* ========== SETUP (любой метод!) ========== */
+    if (isSetup) {
+      /* Поддерживаем и GET ?key=..., и POST {"key":"..."} */
+      let key = url.searchParams.get("key");
+      if (!key && request.method === "POST") {
+        try { const b = await request.json(); key = b.key; } catch {}
+      }
+      if (key !== env.WEBHOOK_SECRET) return new Response("forbidden", { status: 403 });
+
+      const hook = url.origin + "/tg/webhook";
+      const a = await tg(env, "setWebhook", {
+        url: hook, secret_token: env.WEBHOOK_SECRET, drop_pending_updates: true,
+        allowed_updates: ["message", "callback_query", "pre_checkout_query"] });
+      const b = await tg(env, "setChatMenuButton", {
+        menu_button: { type: "web_app", text: "CODEX", web_app: { url: env.APP_URL || url.origin } } });
+      const c = await tg(env, "setMyCommands", { commands: [
+        { command: "start", description: "Открыть кодекс" },
+        { command: "id", description: "Мой Telegram ID" },
+        { command: "stats", description: "Статистика (админ)" }] });
+      return json({ webhook: a, menu: b, commands: c, hook });
+    }
+
+    /* ========== API ИЗ MINI APP ========== */
+    if (isApi && request.method === "POST") {
 if (url.pathname === "/api/ping")
       return json({ ok: true, marker: "CODEX-V3", hasDB: !!env.DB, hasToken: !!env.BOT_TOKEN });
       
