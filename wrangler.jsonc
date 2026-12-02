@@ -8,7 +8,7 @@
     "not_found_handling": "single-page-application"
   },
   "kv_namespaces": [
-    { "binding": "DB", "id": "PLACEHOLDER_KV_ID" }
+    { "binding": "DB", "id": "5a4ee427bd1646f8a58585d19d37012a" }
   ],
   "vars": {
     "APP_URL": "https://PLACEHOLDER.workers.dev"
